@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "cosrim-studio": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "cosrim-studio",
+        "mcp"
+      ],
+      "env": {
+        "COSRIM_PAT": "cosrim_pat_YOUR_PERSONAL_TOKEN"
+      }
+    }
+  }
+}

@@ -6,8 +6,16 @@ const STUDIO_URL = "https://studio.cosrim.com";
 
 export function CosrimStudioDock() {
   useEffect(() => {
-    const allowProd = process.env.NEXT_PUBLIC_COSRIM_DOCK === "true";
-    if (process.env.NODE_ENV === "production" && !allowProd) {
+    const isDev =
+      process.env.NODE_ENV === "development" ||
+      process.env.NEXT_PUBLIC_COSRIM_DOCK === "true";
+    let isFramed = false;
+    try {
+      isFramed = window.self !== window.top;
+    } catch {
+      isFramed = true; // cross-origin parent frame (Cosrim Studio)
+    }
+    if (!isDev && !isFramed) {
       return;
     }
 
@@ -16,13 +24,18 @@ export function CosrimStudioDock() {
       return;
     }
 
-    if (document.querySelector('script[data-cosrim-sdk="true"]')) {
+    if (
+      document.querySelector(
+        'script[data-cosrim-studio-dock="true"], script[data-cosrim-sdk="true"], script[src*="/sdk/dock.js"]',
+      )
+    ) {
       return;
     }
 
     const script = document.createElement("script");
     script.src = `${STUDIO_URL}/sdk/dock.js`;
-    script.defer = true;
+    script.async = true;
+    script.dataset.cosrimStudioDock = "true";
     script.dataset.cosrimSdk = "true";
     script.setAttribute("data-key", projectKey);
     script.setAttribute("data-studio", STUDIO_URL);

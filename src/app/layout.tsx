@@ -10,6 +10,7 @@ import {
   Space_Grotesk,
 } from "next/font/google";
 import "./globals.css";
+import { CosrimStudioDock } from "../components/CosrimStudioDock";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -101,7 +102,9 @@ export default function RootLayout({
 
   return (
     <html lang="en" className={`${fontVariables} h-full antialiased`}>
-      <body className="h-full overflow-hidden">{children}</body>
+      <body className="h-full overflow-hidden">{children}
+      <CosrimStudioDock />
+    </body>
     </html>
   );
 }
