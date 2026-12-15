@@ -1,12 +1,33 @@
 import { getResolvedCanvasFontFamily } from "@/config/fonts";
 import type { ComputedQuoteLayout } from "@/lib/textLayout";
 import type {
+  DeviceMode,
   ExportFormat,
   GeneratedOutput,
   GradientStyle,
   QuoteEditorState,
   QuoteFontOption,
 } from "@/types/quote";
+
+export function buildQuoteFileName(
+  quoteText: string,
+  deviceMode: DeviceMode,
+  format: ExportFormat
+): string {
+  const words = (quoteText.replace(/['’]/g, "").match(/[\p{L}\p{N}]+/gu) ?? [])
+    .slice(0, 5)
+    .map((word) => word.toLowerCase());
+
+  let slug = "";
+  for (const word of words) {
+    const candidate = slug ? `${slug}-${word}` : word;
+    if (candidate.length > 48 && slug) break;
+    slug = candidate;
+  }
+
+  const baseName = slug ? slug.slice(0, 48).replace(/-+$/, "") : "quote";
+  return `${baseName}-${deviceMode}.${format}`;
+}
 
 function escapeXml(text: string): string {
   return text
@@ -186,7 +207,7 @@ export async function generateQuoteOutput(params: {
   const { state, layout, font, textColor } = params;
   const { canvasWidth: w, canvasHeight: h } = layout;
   const format: ExportFormat = state.exportFormat;
-  const fileName = `quote-${state.deviceMode}.${format}`;
+  const fileName = buildQuoteFileName(state.quoteText, state.deviceMode, format);
 
   if (format === "svg") {
     const svgString = buildStandaloneSvg({ state, layout, font, textColor });
