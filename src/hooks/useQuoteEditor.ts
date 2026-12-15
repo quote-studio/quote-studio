@@ -58,6 +58,7 @@ export function useQuoteEditor() {
   const [fontMetricsTick, setFontMetricsTick] = useState(0);
 
   const activeBlobUrlRef = useRef<string | null>(null);
+  const hasManualDeviceChoiceRef = useRef(false);
 
   const revokeGeneratedUrl = useCallback(() => {
     if (activeBlobUrlRef.current) {
@@ -83,6 +84,36 @@ export function useQuoteEditor() {
       revokeGeneratedUrl();
     };
   }, [revokeGeneratedUrl]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mediaQuery = window.matchMedia("(max-width: 1023px)");
+
+    const syncViewportDeviceMode = (isSmallScreen: boolean) => {
+      if (hasManualDeviceChoiceRef.current) return;
+      setState((prev) => {
+        if (prev.uploadedImage !== null) return prev;
+        const targetMode: DeviceMode = isSmallScreen ? "mobile" : "desktop";
+        return prev.deviceMode === targetMode
+          ? prev
+          : { ...prev, deviceMode: targetMode };
+      });
+    };
+
+    const rafId = window.requestAnimationFrame(() => {
+      syncViewportDeviceMode(mediaQuery.matches);
+    });
+
+    const handleChange = (event: MediaQueryListEvent) => {
+      syncViewportDeviceMode(event.matches);
+    };
+
+    mediaQuery.addEventListener("change", handleChange);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      mediaQuery.removeEventListener("change", handleChange);
+    };
+  }, []);
 
   const updateState = useCallback(
     (updater: (prev: QuoteEditorState) => QuoteEditorState) => {
@@ -198,8 +229,10 @@ export function useQuoteEditor() {
   );
 
   const setDeviceMode = useCallback(
-    (deviceMode: DeviceMode) =>
-      updateState((prev) => ({ ...prev, deviceMode })),
+    (deviceMode: DeviceMode) => {
+      hasManualDeviceChoiceRef.current = true;
+      updateState((prev) => ({ ...prev, deviceMode }));
+    },
     [updateState]
   );
 
