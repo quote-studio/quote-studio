@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+:root {
+  --canvas-stage: #f4f4f5;
+  --surface: #ffffff;
+  --surface-muted: #f4f4f5;
+  --surface-hover: #ececef;
+  --border: #e4e4e7;
+  --foreground: #09090b;
+  --muted: #71717a;
+  --accent: #18181b;
+  --accent-foreground: #fafafa;
+  --ring: #52525b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas-stage: #09090b;
+    --surface: #111114;
+    --surface-muted: #1b1b20;
+    --surface-hover: #232329;
+    --border: #27272a;
+    --foreground: #fafafa;
+    --muted: #a1a1aa;
+    --accent: #fafafa;
+    --accent-foreground: #09090b;
+    --ring: #a1a1aa;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background-color: var(--canvas-stage);
+  color: var(--foreground);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
